@@ -1,0 +1,149 @@
+name: Build (Arch Linux)
+
+# Everything runs inside an archlinux:latest container so the binary links
+# against the exact GTK4 / libadwaita versions shipped by Arch & EndeavourOS.
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  CARGO_TERM_COLOR: always
+  RUST_BACKTRACE: 1
+
+jobs:
+  test-and-build:
+    name: Test, lint & release binary
+    runs-on: ubuntu-latest
+    container:
+      image: archlinux:latest
+      options: --privileged
+    steps:
+      - name: Install toolchain and GTK stack
+        run: |
+          pacman -Syu --noconfirm
+          pacman -S --noconfirm --needed \
+            base-devel git rustup pkgconf \
+            gtk4 libadwaita glib2 cairo gdk-pixbuf2 sqlite \
+            yt-dlp ffmpeg dbus xorg-server-xvfb \
+            desktop-file-utils appstream
+          rustup default stable
+          rustup component add clippy rustfmt
+          rustc -vV && cargo -vV
+
+      - uses: actions/checkout@v4
+
+      - name: Cache cargo
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            target
+          key: arch-cargo-${{ hashFiles('**/Cargo.lock', '**/Cargo.toml') }}
+          restore-keys: arch-cargo-
+
+      - name: Format check
+        run: cargo fmt --all -- --check || echo "::warning::rustfmt differences found"
+
+      - name: Clippy
+        run: cargo clippy --all-targets --all-features -- -A clippy::too_many_arguments -A clippy::type_complexity
+
+      - name: Unit & integration tests
+        run: |
+          # GTK is not initialised in tests, but a display avoids surprises in dev-deps.
+          xvfb-run -a cargo test --all-features -- --nocapture
+
+      - name: Build release binary
+        run: cargo build --release --all-features
+
+      - name: Validate desktop entry & AppStream metadata
+        run: |
+          desktop-file-validate data/io.github.flowtransfer.FlowTransfer.desktop
+          appstreamcli validate --no-net data/io.github.flowtransfer.FlowTransfer.metainfo.xml || true
+
+      - name: Smoke test binary
+        run: |
+          ./target/release/flowtransfer --version
+          ./target/release/flowtransfer --help | head -3
+
+      - name: Upload release binary
+        uses: actions/upload-artifact@v4
+        with:
+          name: flowtransfer-linux-x86_64
+          path: |
+            target/release/flowtransfer
+            data/io.github.flowtransfer.FlowTransfer.desktop
+            data/io.github.flowtransfer.FlowTransfer.metainfo.xml
+            data/icons/**
+          if-no-files-found: error
+
+  package:
+    name: Arch package (makepkg)
+    needs: test-and-build
+    runs-on: ubuntu-latest
+    container:
+      image: archlinux:latest
+    steps:
+      - name: Install build dependencies
+        run: |
+          pacman -Syu --noconfirm
+          pacman -S --noconfirm --needed base-devel git rustup pkgconf gtk4 libadwaita sqlite yt-dlp ffmpeg namcap
+          rustup default stable
+          # makepkg refuses to run as root
+          useradd -m builder
+          echo "builder ALL=(ALL) NOPASSWD: ALL" > /etc/sudoers.d/builder
+
+      - uses: actions/checkout@v4
+
+      - name: Build package
+        run: |
+          chown -R builder:builder .
+          sudo -u builder env HOME=/home/builder PATH=/home/builder/.cargo/bin:$PATH bash -c '
+            set -e
+            rustup default stable
+            cd packaging
+            FLOWTRANSFER_SRC="$(pwd)/.." makepkg -f --noconfirm --skipchecksums
+            ls -la *.pkg.tar.zst
+            namcap *.pkg.tar.zst || true
+          '
+
+      - name: Install package (sanity)
+        run: |
+          pacman -U --noconfirm packaging/*.pkg.tar.zst
+          flowtransfer --version
+          test -f /usr/share/applications/io.github.flowtransfer.FlowTransfer.desktop
+
+      - name: Upload package
+        uses: actions/upload-artifact@v4
+        with:
+          name: flowtransfer-archlinux-pkg
+          path: packaging/*.pkg.tar.zst
+          if-no-files-found: error
+
+  release:
+    name: GitHub release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [test-and-build, package]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+      - name: Prepare assets
+        run: |
+          cd artifacts
+          tar -C flowtransfer-linux-x86_64 -czf flowtransfer-linux-x86_64.tar.gz .
+          ls -R
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            artifacts/flowtransfer-linux-x86_64.tar.gz
+            artifacts/flowtransfer-archlinux-pkg/*.pkg.tar.zst
+          generate_release_notes: true

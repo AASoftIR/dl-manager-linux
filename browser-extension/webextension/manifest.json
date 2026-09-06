@@ -1,0 +1,12 @@
+{
+  "manifest_version": 3,
+  "name": "FlowTransfer Integration",
+  "version": "0.1.0",
+  "description": "Send links and media to the FlowTransfer download manager.",
+  "permissions": ["contextMenus", "nativeMessaging", "downloads", "cookies", "storage", "activeTab"],
+  "host_permissions": ["<all_urls>"],
+  "background": { "scripts": ["background.js"], "service_worker": "background.js" },
+  "options_ui": { "page": "options.html" },
+  "browser_specific_settings": { "gecko": { "id": "flowtransfer@flowtransfer.github.io" } },
+  "icons": { "128": "icon.svg" }
+}

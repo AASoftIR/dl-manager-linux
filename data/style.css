@@ -1,0 +1,160 @@
+/* FlowTransfer — application stylesheet (loaded at APPLICATION priority) */
+
+@define-color ft_accent #3b82f6;
+@define-color ft_accent2 #22d3ee;
+@define-color ft_ok #34d399;
+@define-color ft_warn #fbbf24;
+@define-color ft_err #f87171;
+
+.ft-brand {
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  background-image: linear-gradient(90deg, @ft_accent, @ft_accent2);
+  -gtk-icon-shadow: none;
+  color: @ft_accent;
+}
+
+/* ---- global speed indicator -------------------------------------------- */
+.ft-speed-pill {
+  padding: 4px 12px;
+  border-radius: 999px;
+  background-color: alpha(@ft_accent, 0.12);
+  color: @ft_accent;
+  font-weight: 600;
+  font-feature-settings: "tnum";
+  transition: background-color 200ms ease, color 200ms ease;
+}
+.ft-speed-pill.idle {
+  background-color: alpha(currentColor, 0.06);
+  color: alpha(currentColor, 0.55);
+}
+
+/* ---- speed chart ---------------------------------------------------------- */
+.ft-chart-card {
+  border-radius: 18px;
+  background-color: alpha(currentColor, 0.035);
+  border: 1px solid alpha(currentColor, 0.07);
+  padding: 8px;
+}
+
+/* ---- queue cards ---------------------------------------------------------- */
+.ft-list { background: transparent; }
+.ft-list > row { background: transparent; padding: 0; margin: 0 0 10px 0; }
+.ft-list > row:hover { background: transparent; }
+
+.ft-card {
+  border-radius: 16px;
+  padding: 14px 16px 12px 16px;
+  background-color: alpha(currentColor, 0.04);
+  border: 1px solid alpha(currentColor, 0.08);
+  transition: background-color 180ms ease, border-color 180ms ease, box-shadow 220ms ease;
+}
+.ft-card:hover {
+  background-color: alpha(currentColor, 0.065);
+  border-color: alpha(@ft_accent, 0.35);
+  box-shadow: 0 6px 24px alpha(black, 0.12);
+}
+.ft-card.state-running { border-color: alpha(@ft_accent, 0.45); }
+.ft-card.state-completed { border-color: alpha(@ft_ok, 0.35); }
+.ft-card.state-failed { border-color: alpha(@ft_err, 0.45); }
+.ft-card.state-paused { border-color: alpha(@ft_warn, 0.35); }
+
+.ft-card.compact {
+  border-radius: 10px;
+  padding: 6px 12px;
+}
+
+.ft-title { font-weight: 600; font-size: 1.02em; }
+.ft-meta { font-size: 0.86em; opacity: 0.7; font-feature-settings: "tnum"; }
+.ft-error { color: @ft_err; font-size: 0.86em; }
+
+.ft-kind-icon {
+  border-radius: 12px;
+  padding: 9px;
+  background-color: alpha(@ft_accent, 0.12);
+  color: @ft_accent;
+  -gtk-icon-size: 18px;
+}
+.ft-card.state-completed .ft-kind-icon { background-color: alpha(@ft_ok, 0.14); color: @ft_ok; }
+.ft-card.state-failed .ft-kind-icon { background-color: alpha(@ft_err, 0.14); color: @ft_err; }
+.ft-card.state-paused .ft-kind-icon { background-color: alpha(@ft_warn, 0.14); color: @ft_warn; }
+
+/* status pills */
+.ft-pill {
+  font-size: 0.74em;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background-color: alpha(currentColor, 0.1);
+  transition: background-color 200ms ease, color 200ms ease;
+}
+.ft-pill.state-running   { background-color: alpha(@ft_accent, 0.16); color: @ft_accent; }
+.ft-pill.state-verifying { background-color: alpha(@ft_accent2, 0.16); color: @ft_accent2; }
+.ft-pill.state-completed { background-color: alpha(@ft_ok, 0.16); color: @ft_ok; }
+.ft-pill.state-failed    { background-color: alpha(@ft_err, 0.16); color: @ft_err; }
+.ft-pill.state-paused    { background-color: alpha(@ft_warn, 0.16); color: @ft_warn; }
+.ft-pill.state-cancelled { opacity: 0.6; }
+.ft-pill.state-queued    { opacity: 0.8; }
+
+/* progress bar */
+.ft-progress { margin-top: 10px; margin-bottom: 6px; }
+.ft-progress trough {
+  min-height: 7px;
+  border-radius: 999px;
+  background-color: alpha(currentColor, 0.08);
+  border: none;
+}
+.ft-progress progress {
+  min-height: 7px;
+  border-radius: 999px;
+  border: none;
+  background-image: linear-gradient(90deg, @ft_accent, @ft_accent2);
+  transition: all 260ms ease-out;
+}
+.ft-card.state-completed .ft-progress progress { background-image: linear-gradient(90deg, @ft_ok, #6ee7b7); }
+.ft-card.state-failed .ft-progress progress { background-image: linear-gradient(90deg, @ft_err, #fca5a5); }
+.ft-card.state-paused .ft-progress progress { background-image: linear-gradient(90deg, @ft_warn, #fde68a); }
+.ft-card.compact .ft-progress { margin: 0; min-width: 140px; }
+.ft-card.compact .ft-progress trough, .ft-card.compact .ft-progress progress { min-height: 5px; }
+
+.ft-card button.flat { border-radius: 10px; }
+
+/* ---- empty state ------------------------------------------------------------ */
+.ft-empty-icon {
+  -gtk-icon-size: 84px;
+  color: @ft_accent;
+  opacity: 0.9;
+}
+.ft-drop-hint {
+  border: 2px dashed alpha(@ft_accent, 0.4);
+  border-radius: 20px;
+  padding: 24px;
+  transition: border-color 200ms ease, background-color 200ms ease;
+}
+.ft-drop-hint.active, .ft-drop-active {
+  border-color: @ft_accent;
+  background-color: alpha(@ft_accent, 0.08);
+}
+.ft-kbd {
+  font-family: monospace;
+  font-size: 0.8em;
+  padding: 1px 6px;
+  border-radius: 6px;
+  background-color: alpha(currentColor, 0.1);
+  border: 1px solid alpha(currentColor, 0.12);
+}
+
+/* ---- mini mode --------------------------------------------------------------- */
+.ft-mini { padding: 10px 14px; }
+.ft-mini-speed { font-size: 1.6em; font-weight: 800; font-feature-settings: "tnum"; }
+
+/* ---- log view ----------------------------------------------------------------- */
+.ft-log textview, .ft-log text {
+  font-family: monospace;
+  font-size: 0.88em;
+  padding: 8px;
+}
+
+/* ---- thumbnail --------------------------------------------------------------- */
+.ft-thumb { border-radius: 12px; }

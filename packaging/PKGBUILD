@@ -1,0 +1,63 @@
+# Maintainer: FlowTransfer contributors <flowtransfer@users.noreply.github.com>
+pkgname=flowtransfer
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="Beautiful high-performance download and transfer manager (GTK4/libadwaita, yt-dlp, ffmpeg)"
+arch=('x86_64' 'aarch64')
+url="https://github.com/flowtransfer/flowtransfer"
+license=('GPL-3.0-or-later')
+depends=('gtk4>=4.12' 'libadwaita>=1.5' 'glib2' 'cairo' 'sqlite' 'yt-dlp' 'ffmpeg' 'hicolor-icon-theme')
+makedepends=('cargo' 'rust' 'pkgconf')
+optdepends=(
+  'libappindicator-gtk3: tray icon support on GNOME (via AppIndicator extension)'
+  'xdg-desktop-portal: file dialogs and folder opening in sandboxes'
+)
+provides=('flowtransfer')
+conflicts=('flowtransfer-git' 'flowtransfer-bin')
+options=('!lto')
+# When building from a release tarball, uncomment `source` and `sha256sums` and
+# drop the `_srcdir` override below (used by the CI build from the working tree).
+#source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
+#sha256sums=('SKIP')
+_srcdir="${FLOWTRANSFER_SRC:-$startdir/..}"
+
+prepare() {
+  cd "$_srcdir"
+  export RUSTUP_TOOLCHAIN=stable
+  cargo fetch --target "$(rustc -vV | sed -n 's/host: //p')"
+}
+
+build() {
+  cd "$_srcdir"
+  export RUSTUP_TOOLCHAIN=stable
+  export CARGO_TARGET_DIR="$srcdir/target"
+  cargo build --release --all-features
+}
+
+check() {
+  cd "$_srcdir"
+  export RUSTUP_TOOLCHAIN=stable
+  export CARGO_TARGET_DIR="$srcdir/target"
+  cargo test --release --all-features
+}
+
+package() {
+  cd "$_srcdir"
+  install -Dm755 "$srcdir/target/release/flowtransfer" "$pkgdir/usr/bin/flowtransfer"
+  install -Dm644 data/io.github.flowtransfer.FlowTransfer.desktop \
+    "$pkgdir/usr/share/applications/io.github.flowtransfer.FlowTransfer.desktop"
+  install -Dm644 data/io.github.flowtransfer.FlowTransfer.metainfo.xml \
+    "$pkgdir/usr/share/metainfo/io.github.flowtransfer.FlowTransfer.metainfo.xml"
+  install -Dm644 data/icons/hicolor/scalable/apps/io.github.flowtransfer.FlowTransfer.svg \
+    "$pkgdir/usr/share/icons/hicolor/scalable/apps/io.github.flowtransfer.FlowTransfer.svg"
+  install -Dm644 data/icons/hicolor/symbolic/apps/io.github.flowtransfer.FlowTransfer-symbolic.svg \
+    "$pkgdir/usr/share/icons/hicolor/symbolic/apps/io.github.flowtransfer.FlowTransfer-symbolic.svg"
+  # Browser integration: native messaging manifests + docs
+  install -Dm644 browser-extension/native-messaging/io.github.flowtransfer.host.json \
+    "$pkgdir/usr/lib/mozilla/native-messaging-hosts/io.github.flowtransfer.host.json"
+  install -Dm644 browser-extension/native-messaging/io.github.flowtransfer.host.json \
+    "$pkgdir/etc/chromium/native-messaging-hosts/io.github.flowtransfer.host.json"
+  install -Dm644 docs/browser-integration.md "$pkgdir/usr/share/doc/$pkgname/browser-integration.md"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/$pkgname/README.md"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

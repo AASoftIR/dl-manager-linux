@@ -1,0 +1,8 @@
+{
+  "name": "io.github.flowtransfer.host",
+  "description": "FlowTransfer download manager native messaging host",
+  "path": "/usr/bin/flowtransfer",
+  "type": "stdio",
+  "allowed_extensions": ["flowtransfer@flowtransfer.github.io"],
+  "allowed_origins": ["chrome-extension://REPLACE_WITH_YOUR_EXTENSION_ID/"]
+}

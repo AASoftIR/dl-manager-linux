@@ -1,0 +1,23 @@
+[Desktop Entry]
+Name=FlowTransfer
+GenericName=Download Manager
+Comment=Beautiful high-performance download and transfer manager
+Exec=flowtransfer %U
+Icon=io.github.flowtransfer.FlowTransfer
+Terminal=false
+Type=Application
+Categories=Network;FileTransfer;GTK;
+Keywords=download;transfer;yt-dlp;video;queue;torrent-free;
+MimeType=x-scheme-handler/flowtransfer;x-scheme-handler/http;x-scheme-handler/https;
+StartupNotify=true
+StartupWMClass=flowtransfer
+DBusActivatable=false
+Actions=add;mini;
+
+[Desktop Action add]
+Name=Add download…
+Exec=flowtransfer "flowtransfer://add?interactive=1"
+
+[Desktop Action mini]
+Name=Open in mini mode
+Exec=flowtransfer --start-minimized

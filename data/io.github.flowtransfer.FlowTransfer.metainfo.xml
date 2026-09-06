@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.flowtransfer.FlowTransfer</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+  <name>FlowTransfer</name>
+  <summary>Beautiful high-performance download and transfer manager</summary>
+  <description>
+    <p>
+      FlowTransfer is a native GTK4/libadwaita download manager for Linux. It handles
+      segmented HTTP/HTTPS downloads with pause, resume and checksum verification, a
+      prioritised queue with concurrency and bandwidth limits, scheduled and
+      time-windowed transfers, local file transfers, and media downloads through
+      yt-dlp and ffmpeg.
+    </p>
+    <ul>
+      <li>Segmented, resumable HTTP downloads that never buffer files in memory</li>
+      <li>Queue with priorities, concurrency limits, retries and per-download speed limits</li>
+      <li>Scheduler: start later, allowed time windows, optional post-queue actions</li>
+      <li>Media mode: formats, audio extraction, subtitles, playlists and channels via yt-dlp</li>
+      <li>HTTP and SOCKS proxies, global or per download</li>
+      <li>Live speed chart, animated cards, compact layout, mini mode and tray icon</li>
+      <li>Browser integration via URL scheme, local socket and native messaging</li>
+    </ul>
+  </description>
+  <launchable type="desktop-id">io.github.flowtransfer.FlowTransfer.desktop</launchable>
+  <url type="homepage">https://github.com/flowtransfer/flowtransfer</url>
+  <url type="bugtracker">https://github.com/flowtransfer/flowtransfer/issues</url>
+  <developer id="io.github.flowtransfer"><name>FlowTransfer contributors</name></developer>
+  <content_rating type="oars-1.1" />
+  <provides>
+    <binary>flowtransfer</binary>
+    <mediatype>x-scheme-handler/flowtransfer</mediatype>
+  </provides>
+  <requires>
+    <display_length compare="ge">360</display_length>
+  </requires>
+  <recommends>
+    <control>keyboard</control>
+    <control>pointing</control>
+  </recommends>
+  <supports>
+    <control>touch</control>
+  </supports>
+  <branding>
+    <color type="primary" scheme_preference="light">#dbeafe</color>
+    <color type="primary" scheme_preference="dark">#1e3a8a</color>
+  </branding>
+  <releases>
+    <release version="0.1.0" date="2026-01-15">
+      <description><p>Initial release.</p></description>
+    </release>
+  </releases>
+</component>
